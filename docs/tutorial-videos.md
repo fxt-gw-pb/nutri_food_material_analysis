@@ -37,23 +37,24 @@
 
 ```json
 {
-  "read": "resource.openid == auth.openid || /^tutorial\\//.test(resource.path)",
+  "read": "/^tutorial\\//.test(resource.path) || resource.openid == auth.openid",
   "write": "resource.openid == auth.openid"
 }
 ```
 
 `write` 保持原样不动。保存后 1–3 分钟生效，不用重新发版。规则写法见 [CloudBase 存储安全规则](https://docs.cloudbase.net/storage/security-rules)（正则里的 `/` 在 JSON 中要写成 `\\/`）。
 
-自查（不需要登录，返回码说明问题出在哪）：
+路径判断放在前面：未登录的请求没有 `auth`，先算 `auth.openid` 可能让整条规则判为拒绝。
+
+**以手机实测为准**：打开正式版 → 首页「第一次使用？」→ 简洁版，能出画面就是修好了。下面的匿名 curl 只能作参考，2026-12-01 改规则后它一直返回 403，还没确认匿名请求是否受安全规则约束：
 
 ```bash
 curl -sI https://636c-cloud1-d8gfgeids7d390dbc-1445744425.tcb.qcloud.la/tutorial/tutorial-brief.mp4 | head -1
 ```
 
-- `200`：已可读，手机上能播；
-- `403`：权限没放开（规则未保存或未生效）；
-- `404`：权限已放开，但文件名或目录不对；
-- `418`：存储桶名不对（`config.ts` 里的 `tutorialVideos` 地址写错）。
+- `200`：可读；
+- `418`：存储桶名不对（`config.ts` 里的 `tutorialVideos` 地址写错）；
+- `403`：匿名请求被拒，不能据此判断手机端能不能播。
 
 ## 网页版：放到服务器
 
