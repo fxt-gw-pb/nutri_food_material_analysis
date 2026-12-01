@@ -38,3 +38,22 @@ button.guide-toggle { display: flex; align-items: center; justify-content: space
 @media (prefers-reduced-motion: reduce) { .hero-plate { animation: none; } }
 button.shortcut-daily { display: flex; align-items: center; gap: 22rpx; width: 100%; flex: none; margin-top: 20rpx; background: #eef3f1; border-color: #d9e6e0; }
 .daily-entry-text { flex: 1; min-width: 0; }
+/* 使用教程：「第一次使用？」里的视频入口，以及打开小程序时的提示弹窗 */
+.guide-videos { margin-top: 28rpx; padding-top: 24rpx; border-top: 1rpx solid var(--border); }
+.guide-videos-title { font-size: 28rpx; font-weight: 600; }
+.guide-video-row { display: flex; gap: 20rpx; margin-top: 18rpx; }
+button.guide-video { display: flex; align-items: center; gap: 16rpx; flex: 1; width: 0; max-width: none; margin: 0; padding: 22rpx 24rpx; border: 1rpx solid #dce6d7; border-radius: 22rpx; background: #f6f9f3; color: var(--text); text-align: left; line-height: 1.45; }
+.guide-video-name { font-size: 30rpx; font-weight: 600; }
+.guide-video-time { font-size: 24rpx; color: var(--sub); font-weight: 400; }
+.tutorial-mask { position: fixed; z-index: 100; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; padding: 48rpx; background: rgba(20, 38, 30, 0.48); }
+.tutorial-dialog { width: 100%; max-width: 620rpx; padding: 44rpx 36rpx 36rpx; border-radius: 32rpx; background: #fff; text-align: center; box-shadow: 0 24rpx 64rpx rgba(20, 38, 30, 0.18); }
+.tutorial-dialog-icon { display: flex; align-items: center; justify-content: center; width: 104rpx; height: 104rpx; margin: 0 auto 24rpx; border-radius: 32rpx; background: var(--primary-soft); }
+.tutorial-dialog-icon .ui-icon { width: 56rpx; height: 56rpx; }
+.tutorial-dialog-title { font-size: 36rpx; font-weight: 700; line-height: 1.45; }
+.tutorial-dialog-desc { margin-top: 14rpx; font-size: 27rpx; line-height: 1.7; color: var(--sub); }
+button.tutorial-dont-ask { display: flex; align-items: center; justify-content: center; gap: 16rpx; width: 100%; max-width: none; min-height: 88rpx; margin: 20rpx 0 8rpx; padding: 12rpx 0; background: transparent; color: var(--text); font-size: 28rpx; font-weight: 400; line-height: 1.5; }
+.check-box { display: flex; align-items: center; justify-content: center; width: 40rpx; height: 40rpx; flex-shrink: 0; border: 3rpx solid #9fb2a5; border-radius: 10rpx; background: #fff; }
+.check-box-on { border-color: var(--primary); background: var(--primary); }
+.check-mark { width: 30rpx; height: 30rpx; }
+.tutorial-dialog-actions { display: flex; gap: 20rpx; margin-top: 12rpx; }
+.tutorial-dialog-actions .btn { flex: 1; width: 0; }

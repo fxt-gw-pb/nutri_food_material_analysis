@@ -39,7 +39,26 @@
       <view class="step"><text class="step-no">1</text><view><view class="step-title">拍下一道菜</view><view class="muted">整只餐盘入镜，选好餐盘直径</view></view></view>
       <view class="step"><text class="step-no">2</text><view><view class="step-title">核对食材与份量</view><view class="muted">查看软硬，删掉照片里没有的食材</view></view></view>
       <view class="step"><text class="step-no">3</text><view><view class="step-title">吃完，再记一笔</view><view class="muted">全部拍完后保存，从饮食记录填写饭后评估</view></view></view>
+      <view class="guide-videos">
+        <view class="guide-videos-title">看视频教程</view>
+        <view class="guide-video-row">
+          <button class="guide-video" hover-class="surface-hover" data-version="full" bindtap="openTutorial"><image class="ui-icon" src="/assets/icons/play.svg" /><view><view class="guide-video-name">详细版</view><view class="guide-video-time">约 5 分钟</view></view></button>
+          <button class="guide-video" hover-class="surface-hover" data-version="brief" bindtap="openTutorial"><image class="ui-icon" src="/assets/icons/play.svg" /><view><view class="guide-video-name">简洁版</view><view class="guide-video-time">约 3 分钟</view></view></button>
+        </view>
+      </view>
     </view>
   </view>
   <view class="home-disclaimer">AI 只用于识别照片里的菜名和食材，不生成图片、文字或音视频。<text>估重按餐盘尺寸用几何算法换算，质构取自实验室实测数据，营养按《中国食物成分表》计算，均不构成医学建议。</text></view>
+  <view wx:if="{{tutorialPromptVisible}}" class="tutorial-mask">
+    <view class="tutorial-dialog reveal" aria-role="dialog" aria-label="使用教程提示">
+      <view class="tutorial-dialog-icon"><image class="ui-icon" src="/assets/icons/play.svg" /></view>
+      <view class="tutorial-dialog-title">您是否需要观看使用教程？</view>
+      <view class="tutorial-dialog-desc">选「是」播放简洁版（约 3 分钟）。首页最下方「第一次使用？」里也能看。</view>
+      <button class="tutorial-dont-ask" hover-class="none" aria-role="checkbox" aria-checked="{{tutorialDontAsk}}" bindtap="toggleTutorialDontAsk"><view class="check-box {{tutorialDontAsk ? 'check-box-on' : ''}}"><image wx:if="{{tutorialDontAsk}}" class="check-mark" src="/assets/icons/check-white.svg" /></view><text>不再弹出该教程提示</text></button>
+      <view class="tutorial-dialog-actions">
+        <button class="btn btn-secondary" hover-class="btn-hover" bindtap="skipTutorialPrompt">否</button>
+        <button class="btn btn-primary" hover-class="btn-hover" bindtap="watchTutorialFromPrompt">是</button>
+      </view>
+    </view>
+  </view>
 </view>

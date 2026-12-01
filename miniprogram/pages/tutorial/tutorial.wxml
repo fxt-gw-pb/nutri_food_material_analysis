@@ -1,0 +1,18 @@
+<view class="container tutorial-page">
+  <view class="tutorial-head">
+    <view class="title-md">使用教程 · {{label}}</view>
+    <text wx:if="{{minutes}}" class="tag tag-neutral">约 {{minutes}} 分钟</text>
+  </view>
+  <view class="tutorial-player">
+    <video wx:if="{{src && !failed}}" id="tutorial-video" class="tutorial-video" src="{{src}}" autoplay object-fit="contain" binderror="onVideoError"></video>
+    <view wx:if="{{failed}}" class="tutorial-failed">
+      <view class="tutorial-failed-title">视频没有加载出来</view>
+      <view class="tutorial-failed-copy">请检查网络后重试。</view>
+      <button class="btn btn-secondary tutorial-retry" hover-class="btn-hover" bindtap="retry"><image class="ui-icon" src="/assets/icons/refresh.svg" />重新加载</button>
+    </view>
+  </view>
+  <view class="tutorial-actions">
+    <button class="btn btn-secondary" hover-class="btn-hover" bindtap="switchVersion">改看{{otherLabel}}</button>
+    <button class="btn btn-primary" hover-class="btn-hover" bindtap="goHome">返回首页</button>
+  </view>
+</view>

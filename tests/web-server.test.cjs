@@ -276,3 +276,38 @@ test('导出的 meal_records 可直接交给 scripts/export 生成 CSV', () => {
   assert.ok(summary.exportedRecords >= 2, JSON.stringify(summary));
   assert.ok(fs.readFileSync(path.join(out, 'meals.csv'), 'utf8').includes('001207'));
 });
+
+test('教程视频：需登录，支持 Range（iOS 播放必需），未知版本与未上传都是 404', async () => {
+  const videoDir = path.join(dir, 'tutorial');
+  fs.mkdirSync(videoDir, { recursive: true });
+  const bytes = Buffer.from(Array.from({ length: 100 }, (_, i) => i));
+  fs.writeFileSync(path.join(videoDir, 'tutorial-brief.mp4'), bytes);
+  const raw = (url, headers = {}, c) => fetch(base + url, { headers: { ...(c ? { Cookie: c.cookie } : {}), ...headers } });
+
+  assert.equal((await raw('/api/tutorial-videos/brief')).status, 401);
+  const c = await researcher();
+  const whole = await raw('/api/tutorial-videos/brief', {}, c);
+  assert.equal(whole.status, 200);
+  assert.equal(whole.headers.get('content-type'), 'video/mp4');
+  assert.equal(whole.headers.get('accept-ranges'), 'bytes');
+  assert.deepEqual(Buffer.from(await whole.arrayBuffer()), bytes);
+
+  const part = await raw('/api/tutorial-videos/brief', { Range: 'bytes=10-19' }, c);
+  assert.equal(part.status, 206);
+  assert.equal(part.headers.get('content-range'), 'bytes 10-19/100');
+  assert.deepEqual(Buffer.from(await part.arrayBuffer()), bytes.subarray(10, 20));
+  const open = await raw('/api/tutorial-videos/brief', { Range: 'bytes=95-' }, c);
+  assert.equal(open.headers.get('content-range'), 'bytes 95-99/100');
+  const suffix = await raw('/api/tutorial-videos/brief', { Range: 'bytes=-5' }, c);
+  assert.deepEqual(Buffer.from(await suffix.arrayBuffer()), bytes.subarray(95));
+  const probe = await raw('/api/tutorial-videos/brief', { Range: 'bytes=0-1' }, c);
+  assert.equal(probe.status, 206);
+  assert.equal(probe.headers.get('content-length'), '2');
+  const beyond = await raw('/api/tutorial-videos/brief', { Range: 'bytes=100-' }, c);
+  assert.equal(beyond.status, 416);
+  assert.equal(beyond.headers.get('content-range'), 'bytes */100');
+
+  assert.equal((await raw('/api/tutorial-videos/full', {}, c)).status, 404);
+  assert.equal((await raw('/api/tutorial-videos/__proto__', {}, c)).status, 404);
+  assert.equal((await raw('/api/tutorial-videos/..%2Fapp.db', {}, c)).status, 404);
+});

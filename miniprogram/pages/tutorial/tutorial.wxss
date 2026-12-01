@@ -1,0 +1,11 @@
+.tutorial-page { padding-top: 24rpx; }
+.tutorial-head { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; margin: 0 2rpx 24rpx; }
+/* 视频为竖屏 544×960，按高度装进框里，两侧留黑边 */
+.tutorial-player { position: relative; height: 68vh; min-height: 640rpx; border-radius: 24rpx; overflow: hidden; background: #111; }
+.tutorial-video { display: block; width: 100%; height: 100%; }
+.tutorial-failed { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; padding: 48rpx; color: #fff; text-align: center; }
+.tutorial-failed-title { font-size: 34rpx; font-weight: 600; }
+.tutorial-failed-copy { margin: 12rpx 0 32rpx; font-size: 28rpx; color: #cfd8d2; }
+button.tutorial-retry { width: auto; padding: 20rpx 40rpx; }
+.tutorial-actions { display: flex; gap: 20rpx; margin-top: 24rpx; }
+.tutorial-actions .btn { flex: 1; width: 0; }

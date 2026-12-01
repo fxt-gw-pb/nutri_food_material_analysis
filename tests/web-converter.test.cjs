@@ -73,3 +73,14 @@ test('网页文案替换找不到原文时报错', async () => {
   const [, { applyWebText }] = await load();
   assert.throws(() => applyWebText('pages/daily/daily.wxml', '<view>改过的文案</view>'), /找不到需要替换的文案/);
 });
+
+test('<video>：浏览器自带控件、内联播放，object-fit 转成类，error 事件接到页面', async () => {
+  const [{ wxmlToVue, compileVueTemplate }] = await load();
+  const { template } = wxmlToVue('<video wx:if="{{src}}" class="v" src="{{src}}" autoplay object-fit="contain" show-fullscreen-btn="{{false}}" direction="{{0}}" binderror="onVideoError"></video>');
+  assert.match(template, /^<video v-if="\(src\)" :src="\(src\)" autoplay="" /);
+  assert.match(template, /class="wx-video v wx-video-contain"/);
+  assert.match(template, /controls playsinline webkit-playsinline preload="metadata"/);
+  assert.match(template, /@error="__ev\(&quot;onVideoError&quot;/);
+  assert.doesNotMatch(template, /fullscreen|direction|object-fit/);
+  compileVueTemplate(template, 'video');
+});

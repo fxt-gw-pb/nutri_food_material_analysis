@@ -51,3 +51,6 @@ miniprogram_npm/
 /server/dist/
 /web-data/
 /food-web-backups/
+
+# 使用教程视频原件（有人出镜、体积大）：小程序放云存储，网页版放服务器 DATA_DIR/tutorial/，见 docs/tutorial-videos.md
+/1201视频/

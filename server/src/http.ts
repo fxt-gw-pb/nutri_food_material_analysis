@@ -1,4 +1,5 @@
 // 极简 HTTP 工具：路由、请求体读取、JSON 响应、业务错误。只用 Node 内置模块。
+import fs from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
 export class HttpError extends Error {
@@ -113,4 +114,30 @@ export function str(value: unknown, field: string, { max = 200, allowEmpty = fal
   if (!allowEmpty && !v) throw new HttpError(400, `缺少 ${field}`);
   if (v.length > max) throw new HttpError(400, `${field} 太长`);
   return v;
+}
+
+/**
+ * 发送磁盘文件，支持单段 Range（iOS / 微信内置浏览器播放视频必须能返回 206，否则不播放、不能拖动进度）。
+ * 多段 Range 按规范退回整份文件。
+ */
+export function sendFile(req: IncomingMessage, res: ServerResponse, file: string, type: string, cache: string): void {
+  const { size } = fs.statSync(file);
+  const headers = { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Cache-Control': cache };
+  const range = req.headers.range ? /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range).trim()) : null;
+  let start = 0;
+  let end = size - 1;
+  if (range && (range[1] !== '' || range[2] !== '')) {
+    if (range[1] === '') start = Math.max(0, size - Number(range[2]));
+    else { start = Number(range[1]); if (range[2] !== '') end = Math.min(Number(range[2]), size - 1); }
+    if (start > end) {
+      res.writeHead(416, { 'Content-Range': `bytes */${size}`, 'Cache-Control': 'no-store' });
+      res.end();
+      return;
+    }
+    res.writeHead(206, { ...headers, 'Content-Range': `bytes ${start}-${end}/${size}`, 'Content-Length': end - start + 1 });
+  } else {
+    res.writeHead(200, { ...headers, 'Content-Length': size });
+  }
+  if (req.method === 'HEAD' || size === 0) { res.end(); return; }
+  fs.createReadStream(file, { start, end }).on('error', () => res.destroy()).pipe(res);
 }

@@ -27,6 +27,11 @@ text { display: inline; }
 .wx-mode-aspectFill { object-fit: cover; }
 
 .wx-mode-widthFix { height: auto; }
+/* 与小程序 <video> 默认尺寸一致；object-fit 属性转成下面的类 */
+.wx-video { display: inline-block; width: 300px; height: 225px; background: #000; }
+.wx-video-contain { object-fit: contain; }
+.wx-video-fill { object-fit: fill; }
+.wx-video-cover { object-fit: cover; }
 .wx-mode-heightFix { width: auto; }
 
 button {

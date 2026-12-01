@@ -91,6 +91,7 @@ npm run web:type-check   # 网页运行时与后端
 3. 在电脑上构建并上传（以后每次更新也只跑这一句）：`deploy/deploy.sh ubuntu@服务器IP`。它会先跑全部测试，失败就不上传。
 4. 申请 HTTPS 证书：`ssh ubuntu@服务器IP 'sudo certbot --nginx -d 你的域名'`（自动续期）。微信内置浏览器拍照上传需要 HTTPS。
 5. 填备案号：在 `/etc/food-web.env` 填 `ICP_NUMBER`（首页、登录页底部显示并链接工信部系统），`sudo systemctl restart food-web`。网站开通后 30 日内办理公安联网备案，号码填 `PSB_NUMBER`。
+6. 放使用教程视频（一次）：两段视频放到服务器 `/opt/food-web/data/tutorial/`，命令见 [使用教程视频](tutorial-videos.md)。没放时播放页显示「视频没有加载出来」，其余功能不受影响。
 
 ## 日常运维（服务器上，均需 sudo）
 

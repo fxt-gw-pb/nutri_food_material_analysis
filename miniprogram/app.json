@@ -10,7 +10,8 @@
     "pages/evaluation/evaluation",
     "pages/questionnaire/questionnaire",
     "pages/questionnaire-history/questionnaire-history",
-    "pages/daily/daily"
+    "pages/daily/daily",
+    "pages/tutorial/tutorial"
   ],
   "window": {
     "navigationBarBackgroundColor": "#f6f7f2",

@@ -6,6 +6,11 @@ export const CONFIG = {
   analyzeFunctionName: 'analyzeMeal',
   questionnaireFunctionName: 'questionnaire',
   uploadDir: 'meal-images/',
+  /** 使用教程视频：服务器 DATA_DIR/tutorial/ 下的同名文件（见 docs/web-version.md） */
+  tutorialVideos: {
+    brief: '/api/tutorial-videos/brief',
+    full: '/api/tutorial-videos/full',
+  },
 };
 
 export type AppConfig = typeof CONFIG;

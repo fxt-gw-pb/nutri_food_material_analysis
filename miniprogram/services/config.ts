@@ -20,6 +20,14 @@ export const CONFIG = {
   questionnaireFunctionName: 'questionnaire',
   /** 云存储中菜品照片的目录前缀 */
   uploadDir: 'meal-images/',
+  /**
+   * 使用教程视频（云存储 tutorial/ 目录，存储权限需“所有用户可读”）。
+   * 视频太大不能放进代码包；换视频时按同名覆盖上传即可，代码不用改。
+   */
+  tutorialVideos: {
+    brief: 'cloud://cloud1-d8gfgeids7d390dbc.636c-cloud1-d8gfgeids7d390dbc-1445744425/tutorial/tutorial-brief.mp4',
+    full: 'cloud://cloud1-d8gfgeids7d390dbc.636c-cloud1-d8gfgeids7d390dbc-1445744425/tutorial/tutorial-full.mp4',
+  },
 };
 
 export type AppConfig = typeof CONFIG;

@@ -5,9 +5,12 @@
 // 遇到没实现的标签直接报错，免得网页上悄悄少一块界面。
 import { compile } from '@vue/compiler-dom';
 
-const SUPPORTED = new Set(['view', 'text', 'image', 'button', 'input', 'block', 'slider', 'picker', 'template', 'import']);
+const SUPPORTED = new Set(['view', 'text', 'image', 'button', 'input', 'block', 'slider', 'picker', 'template', 'import', 'video']);
 const VOID = new Set(['image', 'input', 'slider', 'import']);
-const EVENTS = { tap: 'tap', input: 'input', change: 'change', confirm: 'confirm', blur: 'blur', focus: 'focus', longpress: 'longpress' };
+const EVENTS = { tap: 'tap', input: 'input', change: 'change', confirm: 'confirm', blur: 'blur', focus: 'focus', longpress: 'longpress', error: 'error' };
+/** <video> 里只在小程序有意义的属性（网页用浏览器自带控件） */
+const VIDEO_DROP = new Set(['show-center-play-btn', 'show-fullscreen-btn', 'show-play-btn', 'show-progress', 'enable-progress-gesture',
+  'enable-play-gesture', 'show-casting-button', 'direction', 'title', 'vslide-gesture', 'show-mute-btn', 'picture-in-picture-mode']);
 const DROP = new Set(['placeholder-class', 'placeholder-style', 'hover-class', 'hover-stay-time', 'hover-start-time', 'user-select',
   'selectable', 'decode', 'space', 'lazy-load', 'show-menu-by-longpress', 'mode', 'loading', 'block-size', 'block-color',
   'activecolor', 'activeColor', 'backgroundcolor', 'backgroundColor', 'confirm-type', 'cursor-spacing', 'adjust-position', 'form-type']);
@@ -182,6 +185,8 @@ function convertNode(node, file) {
       continue;
     }
     if (name === 'image' && rawName === 'mode') { staticClasses.push(`wx-mode-${v || 'scaleToFill'}`); continue; }
+    if (name === 'video' && VIDEO_DROP.has(rawName)) continue;
+    if (name === 'video' && rawName === 'object-fit') { staticClasses.push(`wx-video-${v || 'contain'}`); continue; }
     props.push(renderProp(name, rawName, v));
   }
 
@@ -199,6 +204,10 @@ function convertNode(node, file) {
     extra.push('type="button"');
     if (loadingExpr) inner = `<span v-if="${attrQuote(loadingExpr)}" class="wx-button-loading" aria-hidden="true"></span>${children}`;
     if (loadingExpr) extra.push(`:aria-busy="${attrQuote(`${loadingExpr} ? 'true' : 'false'`)}"`);
+  } else if (name === 'video') {
+    // playsinline：iOS / 微信内置浏览器里不自动全屏；preload=metadata：进页面先只取开头，点播放才继续下载。
+    staticClasses.unshift('wx-video');
+    extra.push('controls', 'playsinline', 'webkit-playsinline', 'preload="metadata"');
   } else if (name === 'slider') {
     tag = 'input';
     extra.push('type="range"');
@@ -228,7 +237,7 @@ function convertNode(node, file) {
   for (const { kind, handler, stop } of events) {
     const call = `__ev(${JSON.stringify(handler)}, $event, ${ds}, ${JSON.stringify(kind)})`;
     if (kind === 'longpress') { props.push(`v-wx-longpress="${attrQuote(`($event) => ${call}`)}"`); continue; }
-    const domEvent = { tap: 'click', input: 'input', change: 'change', confirm: 'keydown.enter', blur: 'blur', focus: 'focus' }[kind];
+    const domEvent = { tap: 'click', input: 'input', change: 'change', confirm: 'keydown.enter', blur: 'blur', focus: 'focus', error: 'error' }[kind];
     props.push(`@${domEvent}${stop ? '.stop' : ''}="${attrQuote(call)}"`);
   }
 

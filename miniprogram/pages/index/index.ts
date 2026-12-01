@@ -1,14 +1,47 @@
 import { getUserProfile, saveUserProfile, UserProfile } from '../../services/userProfile';
 import { getActiveMealSession, startMealSession } from '../../utils/mealSession';
+import { takeTutorialPrompt, tutorialUrl, turnOffTutorialPrompt, TutorialVersion } from '../../utils/tutorial';
 
 Page({
   data: {
     participantCode: '',
     guideOpen: false,
+    tutorialPromptVisible: false,
+    tutorialDontAsk: false,
+  },
+
+  onLoad() {
+    if (takeTutorialPrompt()) this.setData({ tutorialPromptVisible: true });
   },
 
   toggleGuide() {
     this.setData({ guideOpen: !this.data.guideOpen });
+  },
+
+  toggleTutorialDontAsk() {
+    this.setData({ tutorialDontAsk: !this.data.tutorialDontAsk });
+  },
+
+  closeTutorialPrompt() {
+    if (this.data.tutorialDontAsk) turnOffTutorialPrompt();
+    this.setData({ tutorialPromptVisible: false });
+  },
+
+  /** 提示弹窗选「是」：播放简洁版。 */
+  watchTutorialFromPrompt() {
+    this.closeTutorialPrompt();
+    wx.navigateTo({ url: tutorialUrl('brief') });
+  },
+
+  /** 提示弹窗选「否」：跳过。 */
+  skipTutorialPrompt() {
+    this.closeTutorialPrompt();
+  },
+
+  /** 「第一次使用？」展开后的视频入口。 */
+  openTutorial(e: WechatMiniprogram.TouchEvent) {
+    const version: TutorialVersion = e.currentTarget.dataset.version === 'full' ? 'full' : 'brief';
+    wx.navigateTo({ url: tutorialUrl(version) });
   },
 
   onShow() {

@@ -5,7 +5,7 @@ import path from 'node:path';
 import { Auth, Session } from './auth';
 import { ServerConfig } from './config';
 import { Store } from './db';
-import { HttpError, readBody, readForm, readJson, redirect, RequestContext, Router, sendHtml, sendJson } from './http';
+import { HttpError, readBody, readForm, readJson, redirect, RequestContext, Router, sendFile, sendHtml, sendJson } from './http';
 import { Images, MAX_IMAGE_BYTES } from './images';
 import { Meals } from './meals';
 import { invalidLinkPage, landingPage, loginPage, notFoundPage } from './pages';
@@ -24,6 +24,9 @@ const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json',
 };
+
+/** 教程视频：接口里的版本名 → DATA_DIR/tutorial/ 下的文件名 */
+export const TUTORIAL_VIDEOS = new Map([['brief', 'tutorial-brief.mp4'], ['full', 'tutorial-full.mp4']]);
 
 export interface AppDeps { store: Store; queue: VisionQueue; images: Images; auth: Auth; meals: Meals }
 
@@ -107,6 +110,15 @@ export function createServer(config: ServerConfig, deps: AppDeps = createDeps(co
 
   // ---- 随访问卷（对应 wx.cloud.callFunction({ name: 'questionnaire' })） ----------
   router.on('POST', '/api/cloud/questionnaire', api(async ({ req }, s) => questionnaireAction(store, s, await readJson(req))));
+
+  // ---- 使用教程视频（DATA_DIR/tutorial/，体积大不进前端包；登录后才能看） --------------
+  router.on('GET', '/api/tutorial-videos/:version', ({ req, res, params }) => {
+    auth.require(req, res);
+    const name = TUTORIAL_VIDEOS.get(params.version);
+    const file = name ? path.join(config.dataDir, 'tutorial', name) : '';
+    if (!file || !fs.existsSync(file)) throw new HttpError(404, '教程视频还没有放到服务器上', 'NOT_FOUND');
+    sendFile(req, res, file, 'video/mp4', 'private, max-age=86400');
+  });
 
   // ---- 前端（登录后才下发：包内含《中国食物成分表》数据，不能公开） ----------------
   const serveApp = ({ req, res, url }: RequestContext) => {
